@@ -1,0 +1,82 @@
+rules_version = '2';
+// BOX DAS PERUANA · regras do Firestore
+// Cole este texto inteiro em Firebase > Firestore Database > Regras e toque em Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Quem entra no painel com a senha da loja (usuário criado em Authentication)
+    function painel() {
+      return request.auth != null && request.auth.token.email == 'painel@boxdasperuana.app';
+    }
+
+    // Loja (textos, banners, Pix, frete, pop-up) e produtos: todo mundo vê, só o painel muda
+    match /store/{id} {
+      allow read: if true;
+      allow write: if painel();
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if painel();
+    }
+
+    // Fotos enviadas pelo painel: abrem uma a uma pelo código; só o painel grava ou lista
+    match /fotos/{id} {
+      allow get: if true;
+      allow list, write: if painel();
+    }
+
+    // Pedidos: o cliente só consegue CRIAR o próprio pedido; ler, mudar status e apagar só no painel
+    match /pedidos/{id} {
+      allow create: if pedidoValido();
+      allow read, update, delete: if painel();
+    }
+
+    // Comprovantes do Pix: o cliente envia usando a chave secreta do pedido dele; só o painel abre
+    match /comprovantes/{cid} {
+      allow create: if comprovanteValido(cid);
+      allow read, update, delete: if painel();
+
+      match /partes/{n} {
+        allow create: if parteValida(cid, n);
+        allow read, delete: if painel();
+      }
+    }
+
+    function pedidoValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['no', 'mode', 'total', 'nome', 'tel', 'vend', 'msg', 'itens', 'st', 'chave', 't'])
+        && (!('itens' in d) || (d.itens is list && d.itens.size() <= 60))
+        && d.no is string && d.no.size() <= 12
+        && d.mode in ['varejo', 'atacado']
+        && (d.total is int || d.total is float) && d.total >= 0 && d.total < 1000000
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 80
+        && d.tel is string && d.tel.size() <= 30
+        && d.vend is string && d.vend.size() <= 60
+        && d.msg is string && d.msg.size() <= 15000
+        && d.st == 'novo'
+        && d.chave is string && d.chave.size() >= 24 && d.chave.size() <= 64
+        && d.t == request.time;
+    }
+
+    function comprovanteValido(cid) {
+      let d = request.resource.data;
+      let ped = /databases/$(database)/documents/pedidos/$(d.pedido);
+      return d.keys().hasOnly(['pedido', 'chave', 'mime', 'nome', 'partes', 't'])
+        && d.pedido is string && cid.matches(d.pedido + '_[0-9]+')
+        && exists(ped) && get(ped).data.chave == d.chave
+        && d.mime in ['image/jpeg', 'application/pdf']
+        && d.nome is string && d.nome.size() <= 80
+        && d.partes is int && d.partes >= 1 && d.partes <= 12
+        && d.t == request.time;
+    }
+
+    function parteValida(cid, n) {
+      let d = request.resource.data;
+      let comp = /databases/$(database)/documents/comprovantes/$(cid);
+      return d.keys().hasOnly(['chave', 'd'])
+        && exists(comp) && get(comp).data.chave == d.chave
+        && n.matches('[0-9]{1,2}') && int(n) < get(comp).data.partes
+        && d.d is string && d.d.size() <= 950000;
+    }
+  }
+}
