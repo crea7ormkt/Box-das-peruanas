@@ -1417,6 +1417,9 @@ function aPop(){const p=A.S.popup;$('#abody').innerHTML=`<div class="acard"><h3>
 function readPop(){if(!$('#oon'))return;const p=A.S.popup,n={on:$('#oon').checked?1:0,t:$('#ot').value,p:$('#op').value,code:$('#oc').value};if(n.t!==p.t||n.p!==p.p||n.code!==p.code||(n.on&&!p.on))p.ver=(p.ver||0)+1;Object.assign(p,n)}
 function aBak(){$('#abody').innerHTML=`<div class="acard"><h3>Exportar</h3><p class="note">Copie o texto e guarde num arquivo ou nota. Inclui produtos e configurações. As fotos enviadas pelo painel ficam guardadas no Firebase e o backup guarda a referência delas.</p><button class="btn" data-bexp>Copiar backup</button><textarea id="bx" class="sel" style="width:100%;min-height:120px;margin-top:10px;padding:10px" readonly></textarea></div>
  <div class="acard"><h3>Importar</h3><p class="note">Cole um backup ou escolha o arquivo .json. Depois toque em Salvar no site.</p><div class="fld"><input id="bif" type="file" accept=".json,application/json,text/plain"></div><textarea id="bim" class="sel" style="width:100%;min-height:120px;padding:10px" placeholder="Cole o backup aqui"></textarea><div class="asave"><button class="btn l" data-bimp>Carregar backup</button><button class="btn" data-asave>Salvar no site</button></div></div>`}
+function pendente(){if(!A)return false;if(editing)return true;try{readTab()}catch(e){}
+ const a=JSON.stringify({s:A.S,p:A.P.map(normP)}),b=JSON.stringify({s:S,p:P.map(normP)});return a!==b||deleted.length>0}
+addEventListener('beforeunload',e=>{if($('#adm.on')&&A&&pendente()){e.preventDefault();e.returnValue=''}});
 function readTab(){try{({ban:readBan,pix:readPix,loja:readLoja,cat:readCat,fre:readFre,pop:readPop})[atab]?.()}catch(e){}}
 let canEd=null;
 async function saveAll(){
@@ -1435,7 +1438,7 @@ async function saveAll(){
  else{S=merge(S2);P=P2;ls.set('local',{S:S2,P:P2});renderAll();drawAdmin('Salvo neste navegador (modo local).')}}
 $('#adm').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if('aclose' in d){closeAdmin();return}
+ if('aclose' in d){if(A&&pendente()){if(confirm('Tem mudanças que ainda NÃO foram para o site.\n\nOK = salvar agora e fechar\nCancelar = continuar editando')){saveAll().then(()=>{if(!pendente())closeAdmin()})}return}closeAdmin();return}
  if('alogin' in d){doLogin();return}
  if(d.comp){showComp(d.comp,d.mime,t);return}
  if(d.odel){if(t.dataset.sure){api('apagar',{id:d.odel}).then(()=>{t.closest('.ord').remove();toast('Pedido apagado')}).catch(er=>toast(er.message))}else{t.dataset.sure=1;t.textContent='Toque de novo para apagar'}return}
@@ -1446,11 +1449,11 @@ $('#adm').addEventListener('click',async e=>{
  if('asave' in d){if(editing){readP()}saveAll();return}
  if('pnew' in d){editing={...normP({id:'p'+Date.now().toString(36),name:'',cat:A.S.cats[0]?.id||'',price:0,sizes:['P','M','G'],colors:[{n:'Vermelho',h:'#e30613'}]},0),ex:0,ord:A.P.length,_new:1,name:''};aProd();return}
  if(d.ped){editing=clone(A.P.find(p=>p.id===d.ped));aProd();return}
- if(d.pdup){const o=A.P.find(p=>p.id===d.pdup);const c={...clone(o),id:o.id.slice(0,30)+'-'+Date.now().toString(36).slice(-4),name:o.name+' (cópia)',ord:A.P.length};A.P.push(c);dirtyP.add(c.id);aProd();toast('Produto duplicado. Lembre de salvar.');return}
- if(d.pdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar?';return}A.P=A.P.filter(p=>p.id!==d.pdel);deleted.push(d.pdel);aProd();return}
- if('rmex' in d){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar exclusão dos exemplos?';return}A.P.filter(p=>p.ex).forEach(p=>deleted.push(p.id));A.P=A.P.filter(p=>!p.ex);aProd();return}
+ if(d.pdup){const o=A.P.find(p=>p.id===d.pdup);const c={...clone(o),id:o.id.slice(0,30)+'-'+Date.now().toString(36).slice(-4),name:o.name+' (cópia)',ord:A.P.length};A.P.push(c);dirtyP.add(c.id);aProd();if(SRV)saveAll();else toast('Produto duplicado. Lembre de salvar.');return}
+ if(d.pdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar?';return}A.P=A.P.filter(p=>p.id!==d.pdel);deleted.push(d.pdel);aProd();if(SRV)saveAll();return}
+ if('rmex' in d){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar exclusão dos exemplos?';return}A.P.filter(p=>p.ex).forEach(p=>deleted.push(p.id));A.P=A.P.filter(p=>!p.ex);aProd();if(SRV)saveAll();return}
  if(d.pup!==undefined||d.pdn!==undefined){const L=[...A.P].sort((a,b)=>a.ord-b.ord);const i=+(d.pup??d.pdn),j=d.pup!==undefined?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];L.forEach((p,k)=>{if(p.ord!==k){p.ord=k;dirtyP.add(p.id)}});aProd();return}
- if('pok' in d){readP();const p=editing;delete p._new;const i=A.P.findIndex(x=>x.id===p.id);if(i>=0)A.P[i]=p;else A.P.push(p);dirtyP.add(p.id);editing=null;aProd();$('#amsg').textContent='Produto guardado. Toque em Salvar no site para publicar.';return}
+ if('pok' in d){readP();const p=editing;delete p._new;const i=A.P.findIndex(x=>x.id===p.id);if(i>=0)A.P[i]=p;else A.P.push(p);dirtyP.add(p.id);editing=null;aProd();if(SRV){saveAll()}else{$('#amsg').textContent='Produto guardado. Toque em Salvar no site para publicar.'}return}
  if('pcancel' in d){editing=null;aProd();return}
  if(d.pimgrm!==undefined){readP();editing.imgs.splice(+d.pimgrm,1);aProd();return}
  if('badd' in d){readBan();A.S.banners.push({t:'Novo banner',s:'',c:'#e30613',ink:'#fff7ea',link:'cat:lancamentos',img:'',art:'tee',ac:'#ff6a13'});aBan();return}
