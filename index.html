@@ -514,6 +514,10 @@ html.rv-on .rvt.rv-in .ch{translate:0 0}
 .imas.m1{transition-delay:.05s}
 .imas.m2{transition-delay:.2s}
 #intro.in .imas{opacity:1;translate:0 0;scale:1}
+.imas.isprite{background:#fff no-repeat 0 0/1000% 500%}
+@keyframes ibal{0%{rotate:-1.6deg}100%{rotate:1.6deg}}
+#intro.in .imas{animation:ibal 1.8s ease-in-out .9s infinite alternate}
+#intro.in .imas.m2{animation-delay:1.3s;animation-direction:alternate-reverse}
 @media(max-width:600px){.istage{flex-wrap:wrap;column-gap:6vw;row-gap:2vh}.istage .iname{order:3;flex-basis:100%}.imas{--h:min(27vh,58vw)}}
 
 /* ===== PIX ===== */
@@ -635,8 +639,9 @@ footer .copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 
 <div id="intro" aria-label="Abertura">
   <button class="iskip" id="iskip">Pular</button>
-  <div class="istage"><video class="imas m1" muted playsinline preload="none" aria-hidden="true" width="540" height="960"></video><p class="iname" id="iname"></p><video class="imas m2" muted playsinline preload="none" aria-hidden="true" width="540" height="960"></video></div>
+  <div class="istage"><video class="imas m1" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true" width="540" height="960"></video><p class="iname" id="iname"></p><video class="imas m2" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true" width="540" height="960"></video></div>
 </div>
+<script>/* começa a baixar as bonecas já, para a abertura não esperar */try{if(!sessionStorage.getItem('bdp_intro')||location.hash==='#abertura'){document.querySelectorAll('#intro .imas').forEach(function(v,i){v.muted=true;v.preload='auto';v.poster='mv'+(i+1)+'.jpg?v=5';v.src='mv'+(i+1)+'.mp4?v=5';try{v.load()}catch(e){}})}}catch(e){}</script>
 
 <div class="ann" id="ann">Varejo e atacado · Pedido pelo WhatsApp · Envio para todo o Brasil</div>
 <header>
@@ -781,7 +786,7 @@ const FRETE=[
  {n:'Norte',f:'66000-69999,76800-77999',pac:[54.9,10,15],sed:[109.9,4,8]},
  {n:'Centro-Oeste',f:'70000-76799,78000-79999',pac:[39.9,6,9],sed:[74.9,3,5]},
  {n:'Sul',f:'80000-99999',pac:[34.9,5,8],sed:[59.9,2,4]}];
-const DEF={v:1,settings:{name:'Box das Peruanas',ann:'Varejo e atacado · Pedido pelo WhatsApp · Envio para todo o Brasil',wa:[{n:'Box das Peruanas',num:'5511990149098'}],insta:'boxdasperuanas.15',site:'',minAt:0,minPcs:4,pix:'',pixNome:'',pixCid:'Sao Paulo',descAt:30,bairro:'Brás, São Paulo – SP',cepO:'03008-000',end:'Rua Conselheiro Belisário, 41 · Shopping Stunt Brás · Box ST1 167/169 · Brás, São Paulo – SP',hor:'Segunda a sábado, das 7h às 17h',troca:'Trocas em até 7 dias após o recebimento, com etiqueta e sem uso. Fale com a gente pelo WhatsApp.',sobre:'Somos um box de moda com peças escolhidas a dedo, vendidas no varejo para você e no atacado para quem revende. Tudo o que está no catálogo sai direto do nosso box, e o atendimento é pessoal, pelo WhatsApp.',retirada:1,red:'#c8102e',org:'#e9dccb',bei:'#f6f2ec',seeded:0},
+const DEF={v:1,settings:{name:'Box das Peruanas',ann:'Varejo e atacado · Pedido pelo WhatsApp · Envio para todo o Brasil',wa:[{n:'Box das Peruanas',num:'5511990149098'}],insta:'boxdasperuanas.15',site:'',minAt:0,minPcs:4,pix:'',pixNome:'',pixCid:'Sao Paulo',descAt:30,bairro:'Brás, São Paulo – SP',cepO:'03008-000',oBai:'',oEnd:'',end:'Rua Conselheiro Belisário, 41 · Shopping Stunt Brás · Box ST1 167/169 · Brás, São Paulo – SP',hor:'Segunda a sábado, das 7h às 17h',troca:'Trocas em até 7 dias após o recebimento, com etiqueta e sem uso. Fale com a gente pelo WhatsApp.',sobre:'Somos um box de moda com peças escolhidas a dedo, vendidas no varejo para você e no atacado para quem revende. Tudo o que está no catálogo sai direto do nosso box, e o atendimento é pessoal, pelo WhatsApp.',retirada:1,red:'#c8102e',org:'#e9dccb',bei:'#f6f2ec',seeded:0},
  cats:CATS,
  banners:[
   {t:'Polos',s:'Piquet com logo bordado. Cinza, preta e branca.',c:'#e2e2e4',ink:'#2a2a2a',link:'cat:polos',img:'',pic:'polo-2.webp',fit:'fade',art:'tee',ac:'#2a2a2a'},
@@ -1016,7 +1021,7 @@ function drawCart(){
   body.innerHTML=progHTML()+`<button class="rm" data-back style="margin-bottom:6px">‹ Voltar para a sacola</button>
   <h4 class="sub">Entrega</h4><div class="cepr"><input class="sel" style="flex:1;min-width:0" id="kcep" inputmode="numeric" maxlength="9" placeholder="CEP de entrega" value="${esc(ck.cep)}" aria-label="CEP"><button class="btn o" data-kcep>OK</button></div>
   <div class="opts">${ops.map(o=>`<label class="opt"><input type="radio" name="ship" value="${o.id}" ${o.id===ck.ship?'checked':''}><span>${esc(o.n)}<small>${esc(o.d)}</small></span><b>${o.v?brl(o.v):(o.id==='comb'?'—':'Grátis')}</b></label>`).join('')||(S.settings.retirada?`<label class="opt"><input type="radio" name="ship" value="ret" ${ret?'checked':''}><span>Retirar no box<small>${esc(S.settings.end||S.settings.bairro)}</small></span><b>Grátis</b></label>`:'')}</div>
-  <p class="note">Frete estimado, enviado de ${esc(S.settings.bairro)} · CEP ${esc(S.settings.cepO)}. Confirmamos o valor no WhatsApp.</p>
+  <p class="note">Frete estimado, enviado de ${esc(S.settings.oBai||S.settings.bairro)} · CEP ${esc(S.settings.cepO)}. Confirmamos o valor no WhatsApp.</p>
   <h4 class="sub">Seus dados</h4>
   <div class="fld" id="w-nome"><label for="knome">Nome completo *</label><input id="knome" autocomplete="name" value="${esc(f.nome||'')}"><span class="em">Informe seu nome.</span></div>
   <div class="fld" id="w-tel"><label for="ktel">WhatsApp / telefone *</label><input id="ktel" inputmode="tel" autocomplete="tel" value="${esc(f.tel||'')}" placeholder="(11) 90000-0000"><span class="em">Informe um telefone com DDD.</span></div>
@@ -1189,7 +1194,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const t=e.target;
  if(t.name==='ship'){readForm();ck.ship=t.value;drawCart();return}
  if(t.id==='fsize'){F.size=t.value;renderGrid()}if(t.id==='fcolor'){F.color=t.value;renderGrid()}if(t.id==='fprice'){F.price=t.value;renderGrid()}if(t.id==='fsort'){F.sort=t.value;renderGrid()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='pcep'||t.id==='kcep')t.value=fmtCep(t.value);if(t.id==='kcep'&&t.value.length===9&&t.dataset.last!==t.value){t.dataset.last=t.value;const v=t.value;setTimeout(()=>{const b=document.querySelector('[data-kcep]');if(b){b.click();const k=$('#kcep');if(k){k.focus();k.setSelectionRange(9,9)}}},60)}if(t.id==='pcep'&&t.value.length===9&&t.dataset.last!==t.value){t.dataset.last=t.value;setTimeout(()=>{const b=t.parentElement.querySelector('button');b&&b.click()},60)}if(t.id==='sq')suggest()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='pcep'||t.id==='kcep'||t.id==='ocep')t.value=fmtCep(t.value);if(t.id==='kcep'&&t.value.length===9&&t.dataset.last!==t.value){t.dataset.last=t.value;const v=t.value;setTimeout(()=>{const b=document.querySelector('[data-kcep]');if(b){b.click();const k=$('#kcep');if(k){k.focus();k.setSelectionRange(9,9)}}},60)}if(t.id==='pcep'&&t.value.length===9&&t.dataset.last!==t.value){t.dataset.last=t.value;setTimeout(()=>{const b=t.parentElement.querySelector('button');b&&b.click()},60)}if(t.id==='sq')suggest()});
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='asenha'){e.preventDefault();doLogin()}if(e.key==='Enter'&&e.target.id==='kcep'){e.preventDefault();document.querySelector('[data-kcep]').click()}
  if(e.key==='Enter'&&e.target.id==='pcep'){e.preventDefault();showFreteP()}
@@ -1239,13 +1244,30 @@ function runIntro(){
  const nm=words.map(w=>'<span class="iw">'+[...w].map(ch=>`<span class="il" style="transition-delay:${(k++)*38}ms">${esc(ch)}</span>`).join('')+'</span>').join(' ');
  const flag=d=>`<span class="iw iw-f" aria-hidden="true"><span class="il" style="transition-delay:${d}ms"><span class="iflag"></span></span></span>`;
  $('#iname').innerHTML='<span class="inm">'+nm+'</span>';
- $$('.imas').forEach((v,i)=>{v.poster='mv'+(i+1)+'.jpg?v=4';if(!v.getAttribute('src'))v.src='mv'+(i+1)+'.mp4?v=4';try{v.currentTime=0;const pp=v.play();pp&&pp.catch(()=>{})}catch(e){}});
- requestAnimationFrame(()=>requestAnimationFrame(()=>I.classList.add('in')));
- const t=300+k*38+700;
- later(4500,()=>I.classList.add('out'));
- later(5400,endIntro);
+ // Bonecas: vídeo em loop; se o celular bloquear o vídeo (modo economia, navegador do Instagram...), entram os quadros animados
+ const vids=$$('#intro video.imas');let iniciou=false;
+ const comecar=()=>{if(iniciou)return;iniciou=true;
+  vids.forEach(v=>{if(v.paused||v.readyState<2)bonecaQuadros(v)});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>I.classList.add('in')));
+  later(5600,()=>I.classList.add('out'));
+  later(6500,endIntro)};
+ vids.forEach((v,i)=>{v.muted=true;v.poster='mv'+(i+1)+'.jpg?v=5';if(!v.getAttribute('src'))v.src='mv'+(i+1)+'.mp4?v=5';
+  const pronto=()=>{if(vids.every(x=>x.dataset.q||(!x.paused&&x.readyState>=2)))comecar()};
+  try{v.currentTime=0;const pp=v.play();pp&&pp.catch(()=>{bonecaQuadros(v);pronto()})}catch(e){bonecaQuadros(v);pronto()}
+  v.addEventListener('playing',pronto,{once:true})});
+ later(1300,comecar);
 }
-function endIntro(){timers.splice(0).forEach(clearTimeout);const I=$('#intro');$$('.imas').forEach(v=>{try{v.pause()}catch(e){}});I.classList.add('gone');introOn=false;document.body.style.overflow='';ss.set('intro','1');setTimeout(maybePopup,1800)}
+function bonecaQuadros(v){
+ if(!v||!v.isConnected||v.dataset.q)return;v.dataset.q='1';
+ const i=v.classList.contains('m2')?2:1,d=document.createElement('div');
+ d.className=v.className+' isprite';d.setAttribute('aria-hidden','true');d.style.backgroundImage=`url(mv${i}-quadros.webp?v=5)`;
+ v.replaceWith(d);
+ let f=0,dir=1;const N=50,COLS=10,ROWS=5;
+ const passo=()=>{if(!d.isConnected)return;d.style.backgroundPosition=`${(f%COLS)*100/(COLS-1)}% ${Math.floor(f/COLS)*100/(ROWS-1)}%`;
+  f+=dir;if(f>=N-1||f<=0)dir=-dir;timers.push(setTimeout(passo,100))};
+ passo();
+}
+function endIntro(){timers.splice(0).forEach(clearTimeout);const I=$('#intro');$$('video.imas').forEach(v=>{try{v.pause()}catch(e){}});I.classList.add('gone');introOn=false;document.body.style.overflow='';ss.set('intro','1');setTimeout(maybePopup,1800)}
 $('#iskip').onclick=endIntro;
 
 /* ================= POP-UP ================= */
@@ -1403,16 +1425,19 @@ function readBan(){A.S.banners.forEach((x,i)=>{if(!$('#bt'+i))return;x.t=$('#bt'
 function aLoja(){const s=A.S.settings;$('#abody').innerHTML=`<div class="acard"><h3>Loja</h3><div class="agrid">${inp('sn','Nome da loja',s.name)}${inp('sig','Instagram (@usuario)',s.insta)}${inp('ssite','Link do site (para compartilhar produtos)',s.site,'url')}</div>${inp('sann','Faixa de avisos do topo',s.ann)}<div class="fld"><label for="ssob">Sobre a loja</label><textarea id="ssob">${esc(s.sobre)}</textarea></div></div>
  <div class="acard"><h3>WhatsApp dos pedidos</h3><p class="note">Formato 55 + DDD + número, só números. Com mais de um número, o cliente escolhe ou o site faz rodízio.</p><div id="walist">${s.wa.map((w,i)=>`<div class="two">${inp('wn'+i,'Nome',w.n)}${inp('wv'+i,'Número',w.num,'tel')}</div>`).join('')}</div><button class="amini" data-waadd>Adicionar número</button> ${s.wa.length>1?'<button class="amini" data-warm>Remover último</button>':''}</div>
  <div class="acard"><h3>Atacado</h3><div class="agrid">${inp('smin','Pedido mínimo em R$ (0 = só por peças)',s.minAt,'text','inputmode="decimal"')}${inp('spcs','Ou mínimo de peças (0 = não usar)',s.minPcs,'text','inputmode="numeric"')}${inp('sdesc','Desconto geral do atacado (%) quando o produto não tem preço próprio',s.descAt,'text','inputmode="decimal"')}</div></div>
- <div class="acard"><h3>Endereço e rodapé</h3><div class="agrid">${inp('sbai','Bairro e cidade de envio',s.bairro)}${inp('scep','CEP de origem',s.cepO)}</div>${inp('send','Endereço do box',s.end)}${inp('shor','Horário',s.hor)}<div class="fld"><label for="stro">Trocas e devoluções</label><textarea id="stro">${esc(s.troca)}</textarea></div></div>
+ <div class="acard"><h3>Endereço e rodapé</h3><div class="agrid">${inp('sbai','Bairro e cidade do box',s.bairro)}</div>${inp('send','Endereço do box',s.end)}${inp('shor','Horário',s.hor)}<div class="fld"><label for="stro">Trocas e devoluções</label><textarea id="stro">${esc(s.troca)}</textarea></div></div>
  <div class="acard"><h3>Cores principais</h3><div class="agrid">${inp('cr','Vermelho',s.red,'color')}${inp('co','Laranja',s.org,'color')}${inp('cb','Bege (fundo)',s.bei,'color')}</div></div>`+saveBar()}
 function aPix(){const s=A.S.settings;$('#abody').innerHTML=`<div class="acard"><h3>Chave Pix</h3><p class="note">Com a chave cadastrada, ao finalizar o pedido o cliente vê a chave e um código Pix copia e cola já com o valor total. Sem chave, o site avisa que a chave é enviada pelo WhatsApp.</p><div class="agrid">${inp('spix','Chave Pix (telefone com +55, CPF/CNPJ só números, e-mail ou chave aleatória)',s.pix||'')}${inp('spn','Nome de quem recebe (como aparece no banco)',s.pixNome||'')}${inp('spc','Cidade de quem recebe',s.pixCid||'Sao Paulo')}</div><button class="amini" data-pixtest>Gerar código de teste de R$ 1,00</button><div id="pixtest"></div></div>`+saveBar()}
 function readPix(){if(!$('#spix'))return;const s=A.S.settings;s.pix=$('#spix').value.trim();s.pixNome=$('#spn').value.trim();s.pixCid=$('#spc').value.trim()||'Sao Paulo'}
-function readLoja(){const s=A.S.settings,g=id=>$('#'+id)?.value??'';if(!$('#sn'))return;s.name=g('sn').trim()||'Box das Peruanas';s.insta=g('sig').trim();s.site=g('ssite').trim();s.ann=g('sann');s.sobre=g('ssob');s.minAt=num(g('smin'));s.minPcs=num(g('spcs'));if($('#spix')){s.pix=g('spix').trim();s.pixNome=g('spn').trim();s.pixCid=g('spc').trim()||'Sao Paulo';}s.descAt=num(g('sdesc'));s.bairro=g('sbai');s.cepO=g('scep');s.end=g('send');s.hor=g('shor');s.troca=g('stro');s.red=hexOk(g('cr'));s.org=hexOk(g('co'));s.bei=hexOk(g('cb'));
+function readLoja(){const s=A.S.settings,g=id=>$('#'+id)?.value??'';if(!$('#sn'))return;s.name=g('sn').trim()||'Box das Peruanas';s.insta=g('sig').trim();s.site=g('ssite').trim();s.ann=g('sann');s.sobre=g('ssob');s.minAt=num(g('smin'));s.minPcs=num(g('spcs'));if($('#spix')){s.pix=g('spix').trim();s.pixNome=g('spn').trim();s.pixCid=g('spc').trim()||'Sao Paulo';}s.descAt=num(g('sdesc'));s.bairro=g('sbai');s.end=g('send');s.hor=g('shor');s.troca=g('stro');s.red=hexOk(g('cr'));s.org=hexOk(g('co'));s.bei=hexOk(g('cb'));
  s.wa=s.wa.map((w,i)=>({n:g('wn'+i)||w.n,num:(g('wv'+i)||w.num).replace(/\D/g,'')}))}
 function aCat(){$('#abody').innerHTML=`<div class="acard"><h3>Categorias</h3>${A.S.cats.map((c,i)=>`<div class="agrid" style="align-items:end">${inp('kn'+i,'Nome',c.n)}${inp('kc'+i,'Cor do bloco',hexOk(c.c),'color')}${chk('km'+i,'Mostrar tabela de medidas',c.m)}<button class="amini" data-kdel="${i}">Excluir</button></div>`).join('<hr style="border:0;border-top:1px solid #eee">')}<button class="amini" data-kadd style="margin-top:10px">Adicionar categoria</button></div>`+saveBar()}
 function readCat(){A.S.cats.forEach((c,i)=>{if(!$('#kn'+i))return;c.n=$('#kn'+i).value;c.c=$('#kc'+i).value;c.m=$('#km'+i).checked?1:0})}
-function aFre(){const s=A.S.settings;$('#abody').innerHTML=`<div class="acard"><h3>Tabela de frete (estimativa)</h3><p class="note">Para valores reais: simule em correios.com.br › Preços e prazos, com o CEP de origem ${esc(s.cepO)} e um pacote padrão, e copie aqui. Faixas = 5 primeiros números do CEP.</p><div class="scroll"><table class="ftab"><tr><th>Região</th><th>Faixas de CEP</th><th>PAC R$</th><th>dias</th><th>até</th><th>SEDEX R$</th><th>dias</th><th>até</th><th></th></tr>${A.S.freight.map((r,i)=>`<tr><td class="n"><input id="fn${i}" value="${esc(r.n)}" aria-label="Região"></td><td><input id="ff${i}" value="${esc(r.f)}" aria-label="Faixas"></td>${[...r.pac,...r.sed].map((v,j)=>`<td class="n"><input id="fv${i}_${j}" value="${esc(v)}" inputmode="decimal" aria-label="valor"></td>`).join('')}<td><button class="amini" data-fdel="${i}">✕</button></td></tr>`).join('')}</table></div><button class="amini" data-fadd style="margin-top:8px">Adicionar região</button>${chk('fret','Oferecer “Retirar no box” (grátis)',s.retirada)}</div>`+saveBar()}
-function readFre(){if(!$('#fn0')&&A.S.freight.length)return;A.S.freight=A.S.freight.map((r,i)=>({n:$('#fn'+i).value,f:$('#ff'+i).value.replace(/\s/g,''),pac:[0,1,2].map(j=>num($('#fv'+i+'_'+j).value)),sed:[3,4,5].map(j=>num($('#fv'+i+'_'+j).value))}));A.S.settings.retirada=$('#fret').checked?1:0}
+function aFre(){const s=A.S.settings;$('#abody').innerHTML=`<div class="acard"><h3>Endereço de origem do envio</h3><p class="note">De onde as encomendas saem. Aparece para o cliente junto do frete estimado e é a referência para simular os valores da tabela abaixo. Pode trocar quando quiser.</p>
+ <div class="fld"><label for="ocep">CEP de origem</label><div class="cepr"><input id="ocep" class="sel" style="flex:1;min-width:0" inputmode="numeric" maxlength="9" value="${esc(s.cepO)}" placeholder="00000-000"><button class="amini" data-obusca>Buscar endereço</button></div></div>
+ ${inp('oend','Endereço (rua e número)',s.oEnd||'','text','placeholder="Ex.: Rua Oriente, 500"')}${inp('obai','Bairro e cidade de envio',s.oBai||s.bairro,'text','placeholder="Ex.: Brás, São Paulo – SP"')}
+ <p class="note" id="omsg" hidden></p></div><div class="acard"><h3>Tabela de frete (estimativa)</h3><p class="note">Para valores reais: simule em correios.com.br › Preços e prazos, com o CEP de origem acima e um pacote padrão, e copie aqui. Faixas = 5 primeiros números do CEP.</p><div class="scroll"><table class="ftab"><tr><th>Região</th><th>Faixas de CEP</th><th>PAC R$</th><th>dias</th><th>até</th><th>SEDEX R$</th><th>dias</th><th>até</th><th></th></tr>${A.S.freight.map((r,i)=>`<tr><td class="n"><input id="fn${i}" value="${esc(r.n)}" aria-label="Região"></td><td><input id="ff${i}" value="${esc(r.f)}" aria-label="Faixas"></td>${[...r.pac,...r.sed].map((v,j)=>`<td class="n"><input id="fv${i}_${j}" value="${esc(v)}" inputmode="decimal" aria-label="valor"></td>`).join('')}<td><button class="amini" data-fdel="${i}">✕</button></td></tr>`).join('')}</table></div><button class="amini" data-fadd style="margin-top:8px">Adicionar região</button>${chk('fret','Oferecer “Retirar no box” (grátis)',s.retirada)}</div>`+saveBar()}
+function readFre(){if(!$('#fn0')&&A.S.freight.length)return;A.S.freight=A.S.freight.map((r,i)=>({n:$('#fn'+i).value,f:$('#ff'+i).value.replace(/\s/g,''),pac:[0,1,2].map(j=>num($('#fv'+i+'_'+j).value)),sed:[3,4,5].map(j=>num($('#fv'+i+'_'+j).value))}));A.S.settings.retirada=$('#fret').checked?1:0;if($('#ocep')){const so=A.S.settings;so.cepO=fmtCep($('#ocep').value);so.oEnd=$('#oend').value.trim();so.oBai=$('#obai').value.trim()}}
 function aPop(){const p=A.S.popup;$('#abody').innerHTML=`<div class="acard"><h3>Pop-up de promoção</h3>${chk('oon','Ligado',p.on)}${inp('ot','Título',p.t)}${inp('op','Texto',p.p)}${inp('oc','Código do cupom (opcional)',p.code)}<p class="note">Aparece uma vez por visitante, depois da abertura. Ao salvar com mudanças, ele volta a aparecer uma vez para todos.</p></div>`+saveBar()}
 function readPop(){if(!$('#oon'))return;const p=A.S.popup,n={on:$('#oon').checked?1:0,t:$('#ot').value,p:$('#op').value,code:$('#oc').value};if(n.t!==p.t||n.p!==p.p||n.code!==p.code||(n.on&&!p.on))p.ver=(p.ver||0)+1;Object.assign(p,n)}
 function aBak(){$('#abody').innerHTML=`<div class="acard"><h3>Exportar</h3><p class="note">Copie o texto e guarde num arquivo ou nota. Inclui produtos e configurações. As fotos enviadas pelo painel ficam guardadas no Firebase e o backup guarda a referência delas.</p><button class="btn" data-bexp>Copiar backup</button><textarea id="bx" class="sel" style="width:100%;min-height:120px;margin-top:10px;padding:10px" readonly></textarea></div>
@@ -1464,6 +1489,9 @@ $('#adm').addEventListener('click',async e=>{
  if('warm' in d){readLoja();A.S.settings.wa.pop();aLoja();return}
  if('kadd' in d){readCat();A.S.cats.push({id:'cat'+Date.now().toString(36),n:'Nova categoria',c:'#ff6a13',m:1});aCat();return}
  if(d.kdel!==undefined){readCat();A.S.cats.splice(+d.kdel,1);aCat();return}
+ if('obusca' in d){const c=$('#ocep').value.replace(/\D/g,''),m=$('#omsg');m.hidden=false;if(c.length!==8){m.textContent='Digite um CEP com 8 números.';return}m.textContent='Buscando…';
+  fetch('https://viacep.com.br/ws/'+c+'/json/').then(r=>r.ok?r.json():null).then(j=>{if(!j||j.erro){m.textContent='CEP não encontrado. Preencha o endereço à mão.';return}
+   $('#ocep').value=fmtCep(c);if(j.logradouro)$('#oend').value=j.logradouro+($('#oend').value.match(/,\s*\d+.*$/)?.[0]||', ');$('#obai').value=[j.bairro,j.localidade+' – '+j.uf].filter(Boolean).join(', ');m.textContent='Endereço encontrado. Confira o número e toque em Salvar no site.';$('#oend').focus()}).catch(()=>{m.textContent='Sem conexão para buscar. Preencha o endereço à mão.'});return}
  if('fadd' in d){readFre();A.S.freight.push({n:'Nova região',f:'00000-00000',pac:[0,1,2],sed:[0,1,2]});aFre();return}
  if(d.fdel!==undefined){readFre();A.S.freight.splice(+d.fdel,1);aFre();return}
  if('bexp' in d){const s=JSON.stringify({S:A.S,P:A.P});$('#bx').value=s;try{await navigator.clipboard.writeText(s);toast('Backup copiado')}catch(err){$('#bx').select();toast('Selecione e copie o texto abaixo')}return}
